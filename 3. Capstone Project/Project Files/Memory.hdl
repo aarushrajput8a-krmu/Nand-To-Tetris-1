@@ -1,0 +1,24 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/05/Memory.hdl
+
+/**
+ * The complete address space of the Hack computer's memory,
+ * including RAM and memory-mapped I/O.
+ */
+
+CHIP Memory {
+    IN in[16], load, address[15];
+    OUT out[16];
+
+    PARTS:
+    DMux4Way(in=load, sel=address[13..14], a=r1, b=r2, c=sLoad, d=kLoad);
+    Or(a=r1, b=r2, out=rLoad);
+
+    RAM16K(in=in, load=rLoad, address=address[0..13], out=rOut);
+    Screen(in=in, load=sLoad, address=address[0..12], out=sOut);
+    Keyboard(out=kOut);
+
+    Mux4Way16(a=rOut, b=rOut, c=sOut, d=kOut, sel=address[13..14], out=out);
+}

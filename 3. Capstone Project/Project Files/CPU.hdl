@@ -1,0 +1,59 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/05/CPU.hdl
+
+/**
+ * The Hack CPU (Central Processing unit), consisting of an ALU,
+ * two registers named A and D, and a program counter named PC.
+ */
+
+CHIP CPU {
+
+    IN  inM[16],         // M value input  (M = contents of RAM[A])
+        instruction[16], // Instruction for execution
+        reset;           // Signals whether to re-start the current
+                         // program (reset==1) or continue executing
+                         // the current program (reset==0).
+
+    OUT outM[16],        // M value output
+        writeM,          // Write to M? 
+        addressM[15],    // Address in data memory (of M)
+        pc[15];          // address of next instruction
+
+    PARTS:
+    Not(in=instruction[15], out=notOp);
+    And(a=instruction[15], b=instruction[5], out=loadAluA);
+    Mux16(a=instruction, b=aluVal, sel=loadAluA, out=inAReg);
+
+    Or(a=notOp, b=loadAluA, out=loadAFlag);
+    ARegister(in=inAReg, load=loadAFlag, out=aOut, out[0..14]=addressM);
+
+    And(a=instruction[15], b=instruction[12], out=selMem);
+    Mux16(a=aOut, b=inM, sel=selMem, out=aluInY);
+
+    And(a=instruction[15], b=instruction[4], out=loadDFlag);
+    DRegister(in=aluVal, load=loadDFlag, out=dOut);
+
+    ALU(x=dOut, y=aluInY,
+        zx=instruction[11], nx=instruction[10],
+        zy=instruction[9],  ny=instruction[8],
+        f=instruction[7],   no=instruction[6],
+        out=aluVal, out=outM, zr=zrOut, ng=ngOut);
+
+    And(a=instruction[15], b=instruction[3], out=writeM);
+
+    Or(a=zrOut, b=ngOut, out=zrNg);
+    Not(in=zrNg, out=posOut);
+
+    And(a=instruction[2], b=ngOut, out=j1);
+    And(a=instruction[1], b=zrOut, out=j2);
+    And(a=instruction[0], b=posOut, out=j3);
+
+    Or(a=j1, b=j2, out=j12);
+    Or(a=j12, b=j3, out=jmpOut);
+    And(a=instruction[15], b=jmpOut, out=doLoadPC);
+    Not(in=doLoadPC, out=doIncPC);
+
+    PC(in=aOut, load=doLoadPC, inc=doIncPC, reset=reset, out[0..14]=pc);
+}

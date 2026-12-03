@@ -1,0 +1,11 @@
+Labels:
+START -> 0
+NO_KEY -> 4
+KEY_DOWN -> 8
+DRAW -> 10
+LOOP_ROW -> 20
+
+Variables:
+val -> 16
+pos -> 17
+n -> 18
