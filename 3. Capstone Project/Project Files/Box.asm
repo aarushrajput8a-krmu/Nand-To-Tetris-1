@@ -1,4 +1,4 @@
-// Roll No: 2501730330 (K = 30)
+// Roll No: 2501730304 (K = 30)
 // Box starts at row 30 -> 16384 + 32*30 = 16384 + 960 = 17344
 // Height = 20 rows, Width = 16 * ((30 % 4) + 1) = 48 pixels (3 words)
 
